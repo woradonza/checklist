@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bioinformatics Checklist — ศิริราช (ม.มหิดล)</title>
+  <style>
+    :root {
+      --bg: #f4f8fa;
+      --surface: #ffffff;
+      --ink: #0f2942;
+      --muted: #526b82;
+      --primary: #0d6e6e;
+      --primary-ink: #ffffff;
+      --accent: #134e6f;
+      --border: #d7e4ec;
+      --ok: #15803d;
+      --ok-bg: #dcfce7;
+      --shadow: 0 6px 24px rgba(15, 41, 66, 0.06);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Thai", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    .wrap {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 24px 16px 64px;
+    }
+    header {
+      background: linear-gradient(135deg, #0f2942 0%, #0d6e6e 100%);
+      color: #fff;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+    header h1 { margin: 0 0 6px; font-size: 1.5rem; }
+    header p { margin: 0; opacity: 0.9; font-size: 0.95rem; }
+    .overall {
+      margin-top: 18px;
+      background: rgba(255,255,255,0.14);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .bar-track {
+      height: 10px;
+      background: rgba(255,255,255,0.25);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      background: #5eead4;
+      transition: width 0.25s ease;
+    }
+    .phases {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .phase-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.15s, transform 0.15s;
+    }
+    .phase-card:hover { transform: translateY(-1px); border-color: var(--primary); }
+    .phase-card.active { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(13,110,110,0.14); }
+    .phase-card .title { font-weight: 700; font-size: 0.95rem; color: var(--ink); }
+    .phase-card .meta { font-size: 0.82rem; color: var(--muted); margin-top: 4px; }
+    .mini-track {
+      height: 6px;
+      background: #e2ecf2;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .mini-fill { height: 100%; background: var(--primary); width: 0%; }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+      align-items: center;
+    }
+    input[type="text"], select, textarea {
+      font: inherit;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      background: var(--surface);
+      color: var(--ink);
+    }
+    input[type="text"] { flex: 1 1 220px; }
+    button {
+      font: inherit;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 9px 13px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    button:hover { border-color: var(--primary); }
+    button.primary { background: var(--primary); color: var(--primary-ink); border-color: var(--primary); }
+    button.danger { color: #b91c1c; border-color: #fecaca; background: #fef2f2; }
+    .add-box {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+      background: var(--surface);
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+    .group {
+      margin-top: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    .group-head {
+      padding: 12px 16px;
+      background: #eef5f8;
+      border-bottom: 1px solid var(--border);
+      font-weight: 700;
+      font-size: 0.96rem;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .item {
+      padding: 12px 16px;
+      border-bottom: 1px solid #edf3f7;
+      display: grid;
+      grid-template-columns: 24px 1fr auto;
+      gap: 12px;
+      align-items: start;
+    }
+    .item:last-child { border-bottom: none; }
+    .item.done .item-text { text-decoration: line-through; color: var(--muted); }
+    .badge {
+      font-size: 0.74rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #e6f4f1;
+      color: var(--primary);
+      white-space: nowrap;
+    }
+    .note-area {
+      grid-column: 2 / -1;
+      margin-top: 6px;
+    }
+    .note-area textarea {
+      width: 100%;
+      min-height: 54px;
+      font-size: 0.86rem;
+      resize: vertical;
+    }
+    .item-actions { display: flex; gap: 6px; }
+    .small-btn { padding: 4px 8px; font-size: 0.78rem; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Bioinformatics Readiness Checklist</h1>
+      <p>เตรียมตัวต่อ ป.โท Bioinformatics ศิริราช (ม.มหิดล) — บันทึกอัตโนมัติในเบราว์เซอร์</p>
+      <div class="overall">
+        <div style="display:flex;justify-content:space-between;font-size:0.92rem;">
+          <span id="overallLabel">เสร็จแล้ว 0 / 0 รายการ (0%)</span>
+          <span>localStorage</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill" id="overallBar"></div></div>
+      </div>
+    </header>
+
+    <div class="phases" id="phaseCards"></div>
+
+    <div class="toolbar">
+      <input type="text" id="searchInput" placeholder="ค้นหารายการหรือโน้ต..." />
+      <select id="statusFilter">
+        <option value="all">สถานะทั้งหมด</option>
+        <option value="todo">ยังไม่เสร็จ</option>
+        <option value="done">เสร็จแล้ว</option>
+      </select>
+      <button id="exportBtn">Export JSON</button>
+      <button id="importBtn">Import JSON</button>
+      <input type="file" id="importFile" accept=".json,application/json" class="hidden" />
+      <button class="danger" id="resetBtn">Reset</button>
+    </div>
+
+    <div class="add-box">
+      <select id="newPhase"></select>
+      <input type="text" id="newCategory" placeholder="หมวดย่อย เช่น Linux / Python" />
+      <input type="text" id="newText" placeholder="เพิ่มรายการ checklist ใหม่..." />
+      <button class="primary" id="addBtn">+ เพิ่ม</button>
+    </div>
+
+    <div id="listContainer"></div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "siriraj_bioinfo_checklist_v1";
+    const PHASES = [
+      { id: "p1", title: "ปี 3 เทอม 2", subtitle: "Linux, Python ชีวภาพ, สถิติ" },
+      { id: "p2", title: "ปิดเทอมใหญ่", subtitle: "R/Bioconductor, GitHub, พอร์ต" },
+      { id: "p3", title: "ปี 4 เทอม 1", subtitle: "วิจัยจบ, Pipeline, ทาบอาจารย์" },
+      { id: "p4", title: "ปี 4 เทอม 2", subtitle: "สมัคร ป.โท, SOP, สัมภาษณ์" }
+    ];
+
+    const DEFAULT_ITEMS = [
+      { id: "d1", phase: "p1", category: "Environment Setup", text: "ติดตั้ง WSL (Ubuntu) และเชื่อมต่อ VS Code (Remote - WSL)", checked: false, note: "", custom: false },
+      { id: "d2", phase: "p1", category: "Environment Setup", text: "ติดตั้ง Miniconda หรือ Mamba และฝึกสร้าง/สลับ Environment", checked: false, note: "", custom: false },
+      { id: "d3", phase: "p1", category: "Linux & CLI", text: "ฝึกคำสั่ง Bash พื้นฐานและกรองไฟล์ด้วย grep, awk, sed, cut, sort, uniq", checked: false, note: "", custom: false },
+      { id: "d4", phase: "p1", category: "Core Python", text: "ใช้ Biopython, pandas, NumPy อ่าน/แปลง FASTA, FASTQ, VCF, GFF", checked: false, note: "", custom: false },
+      { id: "d5", phase: "p1", category: "Stats & QC", text: "ทบทวน hypothesis testing, FDR (BH), ROC-AUC, FastQC/fastp และ BLAST", checked: false, note: "", custom: false },
+      { id: "d6", phase: "p2", category: "R & Bioconductor", text: "ฝึก DESeq2 / edgeR, PCA plot และ Volcano plot จากข้อมูล GEO/SRA", checked: false, note: "", custom: false },
+      { id: "d7", phase: "p2", category: "Reproducibility", text: "จัด Repo บน GitHub พร้อม README.md และ environment.yml", checked: false, note: "", custom: false },
+      { id: "d8", phase: "p2", category: "Portfolio Project", text: "ทำโปรเจกต์เชื่อมสายเทคนิคการแพทย์ (เช่น AMR หรือ biomarker) 1-2 ชิ้น", checked: false, note: "", custom: false },
+      { id: "d9", phase: "p3", category: "Senior Project", text: "แยกโครงสร้าง Raw data / Processed data / Scripts และตรวจ QC อย่างเป็นระบบ", checked: false, note: "", custom: false },
+      { id: "d10", phase: "p3", category: "Workflows", text: "ทดลองเขียน pipeline ด้วย Snakemake หรือ Nextflow และเข้าใจ Docker/Singularity", checked: false, note: "", custom: false },
+      { id: "d11", phase: "p3", category: "Siriraj Labs", text: "ลิสต์อาจารย์/กลุ่มวิจัยศิริราช 3-5 ท่าน อ่านเปเปอร์ล่าสุด และเตรียมคำถาม", checked: false, note: "", custom: false },
+      { id: "d12", phase: "p4", category: "Admission & Funding", text: "ตรวจสอบเกณฑ์รับสมัคร ทุน และกำหนดการภาษาอังกฤษของบัณฑิตวิทยาลัย ม.มหิดล", checked: false, note: "", custom: false },
+      { id: "d13", phase: "p4", category: "Documents", text: "เตรียม Transcript, CV, SOP ที่เชื่อม MT + GitHub และติดต่อผู้รับรองล่วงหน้า", checked: false, note: "", custom: false },
+      { id: "d14", phase: "p4", category: "Interview", text: "ซ้อมเล่าโปรเจกต์ใน 2-3 นาที และตอบเหตุผลที่เลือก Bioinformatics ศิริราช", checked: false, note: "", custom: false }
+    ];
+
+    let state = {
+      activePhase: "all",
+      search: "",
+      status: "all",
+      openNotes: {},
+      items: loadItems()
+    };
+
+    function loadItems() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_ITEMS);
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : structuredClone(DEFAULT_ITEMS);
+      } catch {
+        return structuredClone(DEFAULT_ITEMS);
+      }
+    }
+
+    function saveItems() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.items));
+    }
+
+    function renderPhases() {
+      const wrap = document.getElementById("phaseCards");
+      const sel = document.getElementById("newPhase");
+      sel.innerHTML = PHASES.map(p => `<option value="${p.id}">${p.title}</option>`).join("");
+
+      const allCard = `
+        <button class="phase-card ${state.activePhase === "all" ? "active" : ""}" data-phase="all">
+          <div class="title">ทุกช่วงเวลา</div>
+          <div class="meta">แสดงทั้งหมด</div>
+          <div class="mini-track"><div class="mini-fill" style="width:${pct(state.items)}%"></div></div>
+        </button>`;
+
+      const cards = PHASES.map(p => {
+        const subset = state.items.filter(i => i.phase === p.id);
+        const done = subset.filter(i => i.checked).length;
+        return `
+          <button class="phase-card ${state.activePhase === p.id ? "active" : ""}" data-phase="${p.id}">
+            <div class="title">${p.title}</div>
+            <div class="meta">${p.subtitle} · ${done}/${subset.length}</div>
+            <div class="mini-track"><div class="mini-fill" style="width:${pct(subset)}%"></div></div>
+          </button>`;
+      }).join("");
+
+      wrap.innerHTML = allCard + cards;
+      wrap.querySelectorAll(".phase-card").forEach(btn => {
+        btn.onclick = () => {
+          state.activePhase = btn.dataset.phase;
+          render();
+        };
+      });
+    }
+
+    function pct(arr) {
+      if (!arr.length) return 0;
+      return Math.round((arr.filter(i => i.checked).length / arr.length) * 100);
+    }
+
+    function render() {
+      saveItems();
+      renderPhases();
+
+      const total = state.items.length;
+      const doneCount = state.items.filter(i => i.checked).length;
+      const overallPct = pct(state.items);
+      document.getElementById("overallLabel").textContent = `เสร็จแล้ว ${doneCount} / ${total} รายการ (${overallPct}%)`;
+      document.getElementById("overallBar").style.width = `${overallPct}%`;
+
+      const q = state.search.trim().toLowerCase();
+      const filtered = state.items.filter(i => {
+        if (state.activePhase !== "all" && i.phase !== state.activePhase) return false;
+        if (state.status === "todo" && i.checked) return false;
+        if (state.status === "done" && !i.checked) return false;
+        if (q && !`${i.text} ${i.category} ${i.note}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const container = document.getElementById("listContainer");
+      if (!filtered.length) {
+        container.innerHTML = `<div class="group"><div class="item"><div></div><div>ไม่พบรายการที่ตรงกับตัวกรอง</div><div></div></div></div>`;
+        return;
+      }
+
+      const byPhase = new Map();
+      for (const p of PHASES) byPhase.set(p.id, []);
+      for (const item of filtered) {
+        if (!byPhase.has(item.phase)) byPhase.set(item.phase, []);
+        byPhase.get(item.phase).push(item);
+      }
+
+      container.innerHTML = PHASES.filter(p => byPhase.get(p.id).length).map(p => {
+        const rows = byPhase.get(p.id).map(item => {
+          const noteOpen = !!state.openNotes[item.id];
+          return `
+            <div class="item ${item.checked ? "done" : ""}">
+              <input type="checkbox" ${item.checked ? "checked" : ""} data-toggle="${item.id}" />
+              <div>
+                <div class="item-text">${escapeHtml(item.text)}</div>
+                <div style="margin-top:4px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                  <span class="badge">${escapeHtml(item.category || "ทั่วไป")}</span>
+                  ${item.note ? `<span style="font-size:0.8rem;color:var(--muted);">มีโน้ต</span>` : ""}
+                </div>
+              </div>
+              <div class="item-actions">
+                <button class="small-btn" data-note="${item.id}">โน้ต</button>
+                ${item.custom ? `<button class="small-btn danger" data-del="${item.id}">ลบ</button>` : ""}
+              </div>
+              ${noteOpen ? `
+                <div class="note-area">
+                  <textarea data-note-input="${item.id}" placeholder="จดโน้ต ลิงก์ หรือความคืบหน้า...">${escapeHtml(item.note || "")}</textarea>
+                </div>` : ""}
+            </div>`;
+        }).join("");
+
+        return `
+          <div class="group">
+            <div class="group-head">
+              <span>${p.title} — ${p.subtitle}</span>
+              <span>${byPhase.get(p.id).filter(i => i.checked).length}/${byPhase.get(p.id).length}</span>
+            </div>
+            ${rows}
+          </div>`;
+      }).join("");
+
+      container.querySelectorAll("[data-toggle]").forEach(el => {
+        el.onchange = () => {
+          const item = state.items.find(x => x.id === el.dataset.toggle);
+          if (item) { item.checked = el.checked; render(); }
+        };
+      });
+      container.querySelectorAll("[data-note]").forEach(el => {
+        el.onclick = () => {
+          const id = el.dataset.note;
+          state.openNotes[id] = !state.openNotes[id];
+          render();
+        };
+      });
+      container.querySelectorAll("[data-note-input]").forEach(el => {
+        el.oninput = () => {
+          const item = state.items.find(x => x.id === el.dataset.noteInput);
+          if (item) { item.note = el.value; saveItems(); }
+        };
+      });
+      container.querySelectorAll("[data-del]").forEach(el => {
+        el.onclick = () => {
+          state.items = state.items.filter(x => x.id !== el.dataset.del);
+          render();
+        };
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    document.getElementById("searchInput").oninput = e => { state.search = e.target.value; render(); };
+    document.getElementById("statusFilter").onchange = e => { state.status = e.target.value; render(); };
+    document.getElementById("addBtn").onclick = () => {
+      const textEl = document.getElementById("newText");
+      const catEl = document.getElementById("newCategory");
+      const phase = document.getElementById("newPhase").value;
+      const text = textEl.value.trim();
+      if (!text) return;
+      state.items.push({
+        id: "c_" + Date.now(),
+        phase,
+        category: catEl.value.trim() || "เพิ่มเติม",
+        text,
+        checked: false,
+        note: "",
+        custom: true
+      });
+      textEl.value = "";
+      render();
+    };
+    document.getElementById("exportBtn").onclick = () => {
+      const blob = new Blob([JSON.stringify(state.items, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `bioinformatics-checklist-${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+    };
+    document.getElementById("importBtn").onclick = () => document.getElementById("importFile").click();
+    document.getElementById("importFile").onchange = async e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const data = JSON.parse(await file.text());
+        if (Array.isArray(data)) { state.items = data; render(); }
+      } catch { alert("ไฟล์ JSON ไม่ถูกต้อง"); }
+      e.target.value = "";
+    };
+    document.getElementById("resetBtn").onclick = () => {
+      if (confirm("ยืนยันล้างข้อมูลทั้งหมดกลับเป็นค่าเริ่มต้น?")) {
+        state.items = structuredClone(DEFAULT_ITEMS);
+        state.openNotes = {};
+        render();
+      }
+    };
+
+    render();
+  </script>
+</body>
+</html>
